@@ -1,6 +1,6 @@
 # TODO
 
-- [ ] Split code review into two agents.
+- [x] Split code review into two agents.
 - [x] Add atomic commits.
 - [x] Split `loopeng-auto` into implementation and git hygiene.
   - Implementation:
@@ -11,11 +11,18 @@
 - [x] Rename skills to make naming consistent.
 - [x] Separate the main execution loop from final sweep, then add a skill to execute one subtask
 - [x] Remove dependencies on Matt Pocock skills
-- [ ] Change DECISION.md to ADRs
+- [x] Change DECISION.md to ADRs
+  - [x] Define an ADR format, including a status.
 - [ ] Potato
-  - [ ] Add rules to prevent unnecessary comments.
+  - [ ] Add rules to prevent unnecessary comments, including comments where the AI blesses its own mistakes.
   - [ ] Add rules to stop the AI from justifying doing the wrong thing.
+  - [ ] Make `main-verifier` check comments for excuses.
   - [ ] Write a skill that compiles and reviews docs.
-- [ ] Write in README.md
-  - [ ] Justify the whole process
-  - [ ] Justify the short commit messages and PR descriptions: people now push back on verbose AI-generated text.
+- [ ] Put suggested execute commands in a copy-and-paste code block.
+- [ ] Add flags to skip the verification loop for each subtask.
+- [ ] Add a Verifier plan to `orchestrate`: per subtask or group of subtasks, reuse the run verifier or spawn a new one. `execute` follows it. With no Verifier plan, `execute` reuses one run verifier, as now.
+- [x] Make the `commit-message` skill auto-invoke more consistently.
+- [ ] In the sweep, replace the Spec loop (`spec-reviewer`) with one final main verifier that checks the whole task against the spec.
+- [x] Write in README.md
+  - [x] Justify the whole process
+  - [x] Justify the short commit messages and PR descriptions: people now push back on verbose AI-generated text.

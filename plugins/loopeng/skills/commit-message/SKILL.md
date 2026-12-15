@@ -1,6 +1,6 @@
 ---
 name: commit-message
-description: Write or propose a git commit message in the user's Conventional Commits style.
+description: Write or propose a git commit message in the user's Conventional Commits style. Use whenever a commit is needed or the user mentions committing.
 ---
 
 # Commit message
