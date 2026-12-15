@@ -58,7 +58,7 @@ Commit and PR messages are as short as possible.
 Many people are scarred by AI slop. When they see a wall of text, they assume AI wrote it and stop reading. AI writing can be good (for example, [Matt Pocock's PR skill](https://github.com/mattpocock/skills)). But readers who expect slop skip it even when it is good. Short messages let people see what changed by scanning.
 
 - `commit-message`: the commit message style. The execution skills call it.
-- Optional: `/loopeng:pr-commands <spec file>` writes the `git push` and `gh pr create` commands for each branch into the spec, as stacked PRs. It runs nothing.
+- Optional: `/loopeng:pr-commands <spec file>` writes the `git push` and `gh pr create` commands for each branch into the spec. If the branches form a single chain, it also writes the `gh stack link` command that links the PRs into a GitHub stack (needs the [gh-stack](https://github.com/github/gh-stack) extension). It runs nothing.
 
 ### Other skills
 
