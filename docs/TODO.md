@@ -18,6 +18,7 @@
   - [ ] Add rules to stop the AI from justifying doing the wrong thing.
   - [ ] Make `main-verifier` check comments for excuses.
   - [ ] Write a skill that compiles and reviews docs.
+- [ ] Make `plan` suggest a Socratic side chat when the user is confused about the codebase, and recommend installing `socratic-tutor`. See the [research notes](../research/socratic/socratic-tutor.md).
 - [ ] Put suggested execute commands in a copy-and-paste code block.
 - [ ] Add flags to skip the verification loop for each subtask.
 - [ ] Add a Verifier plan to `orchestrate`: per subtask or group of subtasks, reuse the run verifier or spawn a new one. `execute` follows it. With no Verifier plan, `execute` reuses one run verifier, as now.
