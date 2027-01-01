@@ -19,8 +19,8 @@
   - [ ] Make `main-verifier` check comments for excuses.
   - [ ] Write a skill that compiles and reviews docs.
 - [ ] Put suggested execute commands in a copy-and-paste code block.
-- [ ] Add flags to skip the verification loop for each subtask.
-- [ ] Add a Verifier plan to `orchestrate`: per subtask or group of subtasks, reuse the run verifier or spawn a new one. `execute` follows it. With no Verifier plan, `execute` reuses one run verifier, as now.
+- [x] Add flags to skip the verification loop for each subtask.
+- [x] Add a Verifier plan to `orchestrate`: per subtask or group of subtasks, reuse the run verifier or spawn a new one. `execute` follows it. With no Verifier plan, `execute` reuses one run verifier, as now.
 - [x] Make the `commit-message` skill auto-invoke more consistently.
 - [ ] In the sweep, replace the Spec loop (`spec-reviewer`) with one final main verifier that checks the whole task against the spec.
 - [x] Write in README.md

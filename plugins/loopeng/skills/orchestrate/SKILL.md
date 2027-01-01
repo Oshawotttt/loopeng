@@ -1,21 +1,28 @@
 ---
 name: orchestrate
-description: Suggest how to split a spec into a chain of branches, write the Branch plan into the spec, and approve the spec once nothing blocks it.
-argument-hint: <path to a spec file from /loopeng:plan>
+description: Suggest how to split a spec into a chain of branches and when to verify its subtasks, write the Branch plan and Verifier plan into the spec, and approve the spec once nothing blocks it.
+argument-hint: <path to a spec file from /loopeng:plan> [--branch] [--verifier]
 disable-model-invocation: true
 ---
 
-# Loop engineering: group subtasks into branches
+# Loop engineering: plan branches and verification
 
-Spec file: $ARGUMENTS
+Input: $ARGUMENTS
 
 This skill only edits the spec file. It makes no commits and creates no
-branches. `/loopeng:execute <spec file>` executes the plan it writes.
+branches. `/loopeng:execute <spec file>` executes the plans it writes.
 
 If no spec file is given, ask which one to use. Read the spec file. If its status
 is `**Status:** approved`, change it to `**Status:** draft`.
 
-## 1. Suggest
+Plans to write:
+- `--branch`: the Branch plan only (steps 1-2).
+- `--verifier`: the Verifier plan only (step 3).
+- Neither flag, or both: both plans.
+
+If the input has any other flag, stop and say so.
+
+## 1. Suggest branches
 
 The branches form a chain: each branch is based on the one before it. The first
 branch is a new branch based on the starting branch, or the starting branch
@@ -37,11 +44,11 @@ A prefactor gets its own branch.
 
 Branches never run in parallel. If the user wants independent groups of
 subtasks on parallel branches, tell them to use subset runs instead and stop:
-`/loopeng:execute <spec> <trunk IDs> --sweep` on a feature branch, then
-`/loopeng:execute <spec> <group IDs> --sweep` in its own worktree per group,
+`/loopeng:execute <spec> <trunk IDs>` on a feature branch, then
+`/loopeng:execute <spec> <group IDs>` in its own worktree per group,
 branched from the trunk.
 
-## 2. Write the plan
+## 2. Write the Branch plan
 
 Add this section to the spec, after **Dependencies and blockers**, replacing any
 existing one:
@@ -66,7 +73,46 @@ subtask, after **Blocked by**:
 - **Order on branch**: <n>
 ```
 
-## 3. Present and wait
+If the spec has a **Verifier plan**, reorder its subtask rows to the new run
+order and update their **Branch** cells, keeping each row's ticks.
+
+## 3. Verifier plan
+
+The Verifier plan says when the main verifier runs and when a fresh one takes
+over. Order the rows by the run order: Branch plan order, then **Order on
+branch**.
+
+Start from the defaults: **Verify after** ticked on every row, **New verifier
+after** unticked on every subtask row. Give a one-line reason for each tick you
+suggest changing:
+
+- **Verify after** (ticked): verify after this subtask. The check covers every
+  subtask up to this one that is not yet verified.
+- Always tick **Verify after** on each branch's last subtask. Otherwise that
+  branch's fixes land on a later branch. If the user unticks it, say so.
+- **New verifier after** (ticked): drop the current main verifier after this
+  check. The next check spawns a fresh one. Suggest ticking it when the
+  subtasks after it share little with the ones before, or when the verifier
+  has read a lot. Tick it only where **Verify after** is ticked.
+- **Final sweep** row: **Verify after** ticked verifies each of the sweep's
+  code-review fix rounds, with a fresh main verifier per round. It has no **New
+  verifier after** box. Subtasks left unverified before the sweep stay
+  unverified: this row doesn't check them.
+
+Add this section to the spec, after **Branch plan**, replacing any existing one:
+
+```
+## Verifier plan
+
+| Order | Subtask | Branch | Verify after | New verifier after |
+|---|---|---|---|---|
+| <n> | <ID> | `<branch>` | [x] | [ ] |
+| <n> | Final sweep | | [x] | |
+```
+
+The **Branch** column is empty when the spec has no Branch plan.
+
+## 4. Present and wait
 
 - Keep it a conversation. The user reads the spec in their own time, so don't
   repeat what's in it or what you've already asked.

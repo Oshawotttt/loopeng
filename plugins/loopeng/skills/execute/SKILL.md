@@ -1,7 +1,7 @@
 ---
 name: execute
 description: Execute an approved spec's Branch plan as a chain of local branches, or a named subset of its subtasks on the current branch, with no push or PR.
-argument-hint: <path to an approved spec file> [subtask IDs] [--sweep]
+argument-hint: <path to an approved spec file> [subtask IDs] [--no-sweep]
 disable-model-invocation: true
 ---
 
@@ -13,6 +13,7 @@ This skill owns the git hygiene and the run order. Read these files, relative
 to this skill's base directory, and follow them when a step names them:
 
 - `../../references/run.md`
+- `../build-subtask/SKILL.md`
 - `../verification-loop/SKILL.md`
 - `../sweep/SKILL.md`
 
@@ -28,16 +29,23 @@ to this skill's base directory, and follow them when a step names them:
      in the spec, stop and say so. The run ignores the Branch plan and works
      on the current branch. If that is the default branch, stop and tell the
      user to switch.
-3. Sweep: a full run always sweeps. A subset run sweeps only with `--sweep`.
+3. Sweep: every run sweeps unless `--no-sweep` is given. If the input has any
+   other flag, stop and say so.
+4. Read the spec's **Verifier plan**. If it has none, treat every subtask as
+   ticked **Verify after** and unticked **New verifier after**: verify each
+   subtask, with one verifier for the run.
 
 ## 2. Execute
 
-Track the subtasks in scope in the task list, in run order. Mark done subtasks
-complete. Run them yourself, serially, in this session.
+Track the subtasks in scope in the task list, in run order. Mark a subtask
+complete once it is done and, if its **Verify after** is ticked, verified. Run
+them yourself, serially, in this session.
 
-**Run verifier**: the run uses one main verifier for every subtask, across all
-branches. The first verification loop spawns it. Keep its agent ID and pass
-it to every later verification loop. Never pass it to the sweep.
+**Run verifier**: the main verifier the next verification loop uses. The first
+verification loop spawns it. Keep its agent ID and pass it to every later
+verification loop. After a check whose row has **New verifier after** ticked,
+drop the ID, so the next verification loop spawns a fresh one. Never pass it to
+the sweep.
 
 A **Sweeps** entry counts only if its **end** commit is an ancestor of `HEAD`
 (entries from sibling branches don't).
@@ -45,30 +53,43 @@ A **Sweeps** entry counts only if its **end** commit is an ancestor of `HEAD`
 **Run base**: the **end** commit of the latest counting **Sweeps** entry. If
 there is none, the spec's **Base commit**.
 
+### Build and verify a list of subtasks
+
+Both kinds of run use these steps on a list of subtasks. Skip the
+direct-invocation steps of both skills.
+
+For each subtask in the list, in order:
+
+1. If it is not done, run the build-subtask skill with the spec path and the
+   subtask.
+2. If its **Verify after** is ticked, run the verification-loop skill with the
+   spec path, the spec's **Base commit** and the run verifier's agent ID (if
+   one exists yet). The scope is every subtask in the list up to this one that
+   is not verified. If there are none, skip it.
+
+If a build or a verification loop stops, the run stops with it.
+
 ### Full run
 
-For each branch in the Branch plan, in order:
+Find the **start branch**: the last branch in the Branch plan that exists and
+whose committed spec (`git show <branch>:<spec path>`) shows every subtask of
+the branches before it as done. If there is none, it is the first branch.
+Never commit on a branch before the start branch: later branches are already
+built on it and would miss the commit.
+
+For each branch in the Branch plan, in order, from the start branch:
 
 1. Switch to the branch if it exists. Otherwise create it from its **Based on**
    branch.
-2. On the first branch, follow **Commit the spec**.
-3. Set the base commit: the run base on the first branch, otherwise
-   `git merge-base HEAD <based on>`.
-4. For each subtask on this branch, by **Order on branch**, skip it if it is
-   done. Otherwise run the verification-loop skill with the spec path, that subtask as the
-   scope, the base commit and the run verifier's agent ID (if one exists yet).
-   Skip its direct-invocation steps.
-5. Continue to the next branch without pausing.
+2. On the first branch in the plan, follow **Commit the spec**.
+3. Build and verify this branch's subtasks, by **Order on branch**. On the
+   start branch, put the subtasks of the branches before it first in the list.
+4. Continue to the next branch without pausing.
 
 ### Subset run
 
 1. Follow **Commit the spec**.
-2. For each subtask in scope, in the spec's run order, skip it if it is done.
-   Otherwise run the verification-loop skill with the spec path, that subtask as the scope,
-   the run base and the run verifier's agent ID (if one exists yet). Skip its
-   direct-invocation steps.
-
-If a verification loop stops, the run stops with it.
+2. Build and verify the subtasks in scope, in the spec's run order.
 
 ## 3. Sweep
 
@@ -95,4 +116,6 @@ from here uses that end commit as its run base.
 ## 4. Finish
 
 Report each branch and its subtasks, in order, then the sweep's report (or that
-no sweep ran). End with the last branch's name.
+no sweep ran). List the subtasks in scope that are not verified, if any. If no
+sweep ran either, say that nothing independent has checked them. End with
+the last branch's name.
