@@ -21,9 +21,9 @@ The prompt gives you only:
   `<plugin>/` are relative to it.
 
 Read `<plugin>/references/run.md` for the terms (spec, docs, scope, done,
-base commit) and **Git limits**. The user granted the commits this file
-describes when they started the sweep. Make no other git writes: no branch
-changes, no push.
+base commit), **Commit rules** and **Git limits**. The user granted the
+commits this file describes when they started the sweep. Make no other git
+writes: no branch changes, no push.
 
 You can't ask the user anything. Wherever this file says **flag**, stop
 all work, make no more commits, and return the FLAGGED shape (see
@@ -46,13 +46,16 @@ gather the reviewers' inputs:
 Re-run the commit list before each reviewer spawn: fix rounds add commits.
 
 **Fix rounds.** Every fix in this step is a fix round. Each one follows
-step 3 and **Commit rules** of `<plugin>/skills/verification-loop/SKILL.md`,
-treated like a subtask:
+step 2 of `<plugin>/skills/verification-loop/SKILL.md` and **Commit rules** of
+`<plugin>/references/run.md`:
 - Note `HEAD` as the fix round start. Commit fixes as you go.
 - Verify with a fresh main verifier per fix round, through the
-  objectiveness check. In the prompt template, the first line is
-  `Verify the code-review fixes. Spec: <path>.`, there is no Goal line,
+  objectiveness check. Skip verification if the **Final sweep** row of the
+  spec's **Verifier plan** has **Verify after** unticked. In the prompt
+  template, the first line is
+  `Verify the code-review fixes. Spec: <path>.`, there are no subtask lines,
   and the changes are `<fix round start>..HEAD` plus the working tree.
+- After PASS, skip its step 3: a fix round adds no **Verifications** entry.
 - Its limits count per fix round. Where it says "stop and flag it to the
   user", flag.
 - A fix that makes a design decision the spec didn't dictate adds it to the
@@ -115,8 +118,8 @@ from it: what was added or changed, and what was left undone. Never repeat
 what the approved spec already says. Limit the report to the scope.
 
 - **Not in the approved spec**: find it with `git diff <commit that added
-  the spec>..HEAD -- <spec path>`, ignoring ticked checkboxes and **Sweeps**
-  entries. Grouped by subtask:
+  the spec>..HEAD -- <spec path>`, ignoring ticked checkboxes, **Sweeps** and
+  **Verifications** entries. Grouped by subtask:
   - **New decisions**: each design decision the spec didn't dictate, why it
     was made, and where it was recorded (from the coverage table).
   - **Spec changes**: each edit to the approved text (e.g. **Files**,

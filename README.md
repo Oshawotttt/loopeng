@@ -30,7 +30,10 @@ In this plugin, you build the spec iteratively, so you understand it.
 
 You control the pace. Answer or question whichever sections you want, in any order. This stops you from half-heartedly saying yes or no to whatever Claude puts in front of you.
 
-Optional: `/loopeng:orchestrate <spec file>` splits the spec's Branch plan into a chain of local branches, each based on the one before. It suggests a grouping, and you approve it. 
+Optional: `/loopeng:orchestrate <spec file> [--branch] [--verifier]` writes two plans into the spec. It suggests each, and you approve it. With neither flag, it writes both.
+
+- `--branch`: the Branch plan, which splits the spec into a chain of local branches, each based on the one before.
+- `--verifier`: the Verifier plan, a table of the subtasks in run order. **Verify after** runs the main verifier after that subtask, over every earlier subtask not yet verified. **New verifier after** spawns a fresh verifier for the next check. A **Final sweep** row has only **Verify after**: it verifies the sweep's code-review fixes, with a fresh verifier per fix round. Without a Verifier plan, `execute` verifies every subtask with one verifier.
 
 ### Execution
 
@@ -42,11 +45,16 @@ Any complicated parts of the execution flow, such as which subagents to use or h
 
 Parallel worktrees are not a priority. A task big enough to need them is too big for one session, and the context window would approach the [dumb zone](#context-meter). Split it into one spec per part and run each in its own session.
 
-`/loopeng:execute <spec file>` runs the spec. For each subtask it builds test-first with the `tdd` skill, verifies the work and commits. Then it reviews the whole change and updates the docs. It does not push.
+`/loopeng:execute <spec file>` runs the spec. For each subtask it builds test-first with the `tdd` skill, commits and verifies the work. Then it reviews the whole change and updates the docs. It does not push.
+
+Add `--no-sweep` to skip the final review and docs update.
+
+The spec records which subtasks passed verification. To verify skipped subtasks later, use `verification-loop`.
 
 To step through a run by hand on a feature branch, use its parts directly:
 
-- `/loopeng:verification-loop <spec file> <subtask ID>`: the feedback loop for one subtask. Run it once per subtask, in dependency order.
+- `/loopeng:build-subtask <spec file> <subtask ID>`: builds and commits one subtask. Run it once per subtask, in dependency order.
+- `/loopeng:verification-loop <spec file> [subtask IDs]`: verifies built subtasks and fixes them until they pass. With no IDs, it takes every built subtask not yet verified.
 - `/loopeng:sweep <spec file>`: the final code review, docs update and report.
 
 Only you or `/loopeng:execute` can run these. Claude can't start them on its own.
@@ -58,7 +66,7 @@ Commit and PR messages are as short as possible.
 Many people are scarred by AI slop. When they see a wall of text, they assume AI wrote it and stop reading. AI writing can be good (for example, [Matt Pocock's PR skill](https://github.com/mattpocock/skills)). But readers who expect slop skip it even when it is good. Short messages let people see what changed by scanning.
 
 - `commit-message`: the commit message style. The execution skills call it.
-- Optional: `/loopeng:pr-commands <spec file>` writes the `git push` and `gh pr create` commands for each branch into the spec, as stacked PRs. It runs nothing.
+- Optional: `/loopeng:pr-commands <spec file>` writes the `git push` and `gh pr create` commands for each branch into the spec. If the branches form a single chain, it also writes the `gh stack link` command that links the PRs into a GitHub stack (needs the [gh-stack](https://github.com/github/gh-stack) extension). It runs nothing.
 
 ### Other skills
 

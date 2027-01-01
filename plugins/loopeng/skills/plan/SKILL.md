@@ -188,4 +188,7 @@ The spec file has this structure, in this order:
     `/loopeng:orchestrate <spec file path>`, then `/loopeng:execute`.
   - To run only some subtasks on the current branch (e.g. a shared trunk,
     then each leaf in its own worktree):
-    `/loopeng:execute <spec file path> <subtask IDs> [--sweep]`.
+    `/loopeng:execute <spec file path> <subtask IDs>`.
+  - To choose when subtasks are verified and when a fresh verifier takes
+    over: `/loopeng:orchestrate <spec file path> --verifier`.
+  - `--no-sweep` on any `execute` command skips the final sweep.

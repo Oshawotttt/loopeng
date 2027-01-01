@@ -1,6 +1,6 @@
 ---
 name: pr-commands
-description: Write the git push and gh pr create commands for a spec's Branch plan into the spec, one stacked PR per branch. Runs nothing.
+description: Write the git push and gh pr create commands for a spec's Branch plan into the spec, one PR per branch, linked as a GitHub stack when the plan is linear. Runs nothing.
 argument-hint: <path to a spec file>
 disable-model-invocation: true
 ---
@@ -34,12 +34,18 @@ One PR per branch, in Branch plan order.
   `Read/merge <base branch> first.` Then 1-2 lines on what the branch does and
   why, from the spec's subtasks on this branch.
 
-## 3. Write to the spec
+## 3. Check if the plan is linear
+
+The plan is linear if it has two or more branches and each branch after the
+first is **Based on** the branch in the row before it. A linear plan gets a
+GitHub stack. Any other plan gets plain PRs only: a GitHub stack is a single
+chain and can't hold a fork.
+
+## 4. Write to the spec
 
 Add a `## PR commands` section at the end of the spec, replacing any existing
-one. Start it with: "Run in order, in Git Bash, from the repo root. Each PR
-targets the branch before it, so merge them in this order." (drop the second
-sentence if there is only one branch).
+one. Start it with: "Run in order, in Git Bash, from the repo root." If there
+is more than one branch, add: "Merge the PRs in this order."
 
 Then one `bash` block per branch, in Branch plan order:
 
@@ -49,5 +55,14 @@ gh pr create --base <base> --head <branch> --title "<title>" --body "<body>"
 ```
 
 Escape any `"`, `` ` `` or `$` in the title and body.
+
+If the plan is linear, add this line: "Then link the PRs into a stack. This
+needs the gh-stack extension (`gh extension install github/gh-stack`)." Follow
+it with one last block, listing every branch in Branch plan order. `<base>` is
+the first branch's base:
+
+```bash
+gh stack link --base <base> <branch 1> <branch 2> ...
+```
 
 Then stop and give the user the spec path. Don't commit it.
