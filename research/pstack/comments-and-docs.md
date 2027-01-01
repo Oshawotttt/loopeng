@@ -1,6 +1,6 @@
 # Keeping comments and docs useful
 
-This is based on pstack's Lauren Tan's view that removing AI-written comments improves the codebase (mainly based on her claim in her lecture "All Code Is Slop (Except Mine)"). Part 1 is her claims by source, and part 2 is how loopeng will apply them.
+This is about reducing wrong agent-facing text: comments, docs, rules and skills that go stale or excuse bad code, and that later agents then follow. It is based on the views of pstack's Lauren Tan, mainly her lecture "All Code Is Slop (Except Mine)". Part 1 is her claims by source, and part 2 is my synthesis and how loopeng will apply it.
 
 Limits: the talk and podcast were read as transcripts, the one cited paper as an abstract, and X posts as previews and search excerpts.
 
@@ -66,20 +66,36 @@ Dec 2026. [Transcript](https://syntax.fm/show/1064/stop-writing-markdown-for-you
 - [Oct 14, 2026](https://x.com/poteto/status/2110214162400137637): comments also waste tokens.
 - [Dec 3, 2026](https://x.com/poteto/status/2128593148456898836): most unstructured text in a codebase "is a liability." It can hurt model performance, so run evals.
 
-# Part 2: How loopeng applies this
+# Part 2: Synthesis
 
-Planned, not built. The work is listed in [TODO.md](../../docs/TODO.md).
+## Summary
 
-The rules are in [`references/comments-and-docs.md`](../../plugins/loopeng/references/comments-and-docs.md), so every agent type works from the same copy. They are applied twice:
+"Ban comments" is an overstatement. It's a statement used by Lauren (likely created by AI 😊) likely to garner more attention.
 
-1. **While implementing.** `CLAUDE.md`, set up by init, tells the implementer the rules. pstack only fixes comments after the code is written. But a comment that excuses a temporary fix needs a code change, not just a deletion. Without the rules up front, that implementation work would move into the final sweep, which should stay a check.
-2. **In the final sweep.** A dedicated agent checks comments against the rules, like pstack's `comment-sicko`. `CLAUDE.md` is only an instruction: it isn't enforced, and it is easier to ignore as the context window fills.
+In summary, AI often uses agent-facing text to write justifications, which the next agent can use as an excuse to continue sloppy work. The text also gives a false sense of security, because it's unenforceable. So plain-text decisions about checks or "don'ts" should become deterministic checks where possible.
 
-## Where the rules come from
+In the spirit of reducing comments and doc entries, I realised that loopeng produces a lot of doc bloat. Lauren tackles this as well, although she doesn't talk about it as much. I build on her rules with what I've learnt from the kinds of doc entries loopeng produces.
 
-They follow pstack's keep list, not the stricter podcast rule. "Ban comments" is an overstatement: pstack still keeps some.
+## Integration into loopeng
+
+Every agent uses the comment and doc rules in the repo's `CLAUDE.md`. If it has none, they fall back to [`references/comments-and-docs.md`](../../plugins/loopeng/references/comments-and-docs.md). The rules are applied twice:
+
+1. **While implementing.** `CLAUDE.md`, set up by init, tells the implementer the rules. pstack only fixes comments after the code is written. But a comment that excuses a temporary fix needs a code change. Giving it the rules up front, prevents implementation work from moving into the final sweep. As I prefer it to stay as checks.
+2. **In the final sweep.** A dedicated agent checks comments against the rules, like pstack's `comment-sicko`. This is because `CLAUDE.md` is only an instruction: it isn't enforced, and it is easier to ignore as the context window fills.
+
+## Rules' origin
+
+They follow pstack's keep list, not the stricter podcast rule.
 
 These rules are not from Lauren:
 
 - **[arXiv 2602.11988](https://arxiv.org/abs/2602.11988):** keep non-standard practices in agent files, and leave repository overviews out.
 - **My own judgment:** what an API contract comment covers, the one-line why for code you can't fix now, no change history in comments, no second copy of a documented fact, and the order of comment, doc, then nothing.
+
+## Doc bloat
+
+My susicion is that in loopeng, every subtask in the spec also has a **Doc deltas** field, which likely nudges the AI to fill it in each time, even though "none" is allowed. Also, I explicitly wrote that the spec may be deleted after a run, and that everything lasting in it must become a doc delta first. So loopeng records by default, even when code or tests already hold the fact.
+
+So, I changed the default to not recording the changes. A fact gets a doc entry only if it will outlast the task, and code, types, tests or a comment can't hold it. For example, a function signature stays in code, but "retries must reuse the same idempotency key" gets an entry if nothing enforces it.
+
+The trade-off is reasoning behind some decision goes when the spec is deleted. I accept that because git history keeps committed specs, and hard-to-reverse decisions still get an ADR.

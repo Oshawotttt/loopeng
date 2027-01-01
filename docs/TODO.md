@@ -16,7 +16,9 @@
 - [ ] pstack's Lauren Tan 
   - [ ] Add rules to prevent unnecessary comments, including comments where the AI blesses its own mistakes.
   - [ ] Add rules to stop the AI from justifying doing the wrong thing.
-  - [ ] Create an init skill that sets up the repo's `CLAUDE.md` with the rules in `references/comments-and-docs.md`, so the implementer follows them while building.
+  - [ ] Change the `generate-map` skill to `init`. It creates the repo's `CLAUDE.md` with the docs map and the rules in `references/comments-and-docs.md`, so the implementer follows them while building.
+    - [ ] Update the references to `generate-map` in `README.md` and `sweep-orchestrator`.
+    - [ ] Update [the pstack research](../research/pstack/comments-and-docs.md) to reference the correct skill name.
   - [ ] Create a comment checker agent for the final sweep. It checks the diff's comments against the same rules, including comments that excuse a workaround.
   - [ ] Write a skill that compiles and reviews docs.
 - [ ] Put suggested execute commands in a copy-and-paste code block.
